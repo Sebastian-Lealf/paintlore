@@ -42,7 +42,7 @@ You can also let your AI install it: give it the address of this repository and 
 ### Linux
 
 ```
-sudo apt install python3-venv ffmpeg git curl
+sudo apt update && sudo apt install python3-venv ffmpeg git curl
 git clone https://github.com/Sebastian-Lealf/paintlore
 cd paintlore
 bash Install.sh
@@ -50,7 +50,7 @@ bash Install.sh
 
 It asks the same things as on Windows. At the end, copy the line that it shows to connect your AI, and go on with step 4.
 
-Linux support is new. The code checks pass on Ubuntu 24.04, but the full painting run has only been done on Windows with a 16 GB card. If something fails, open an issue.
+Linux support is new. Tried on Ubuntu 24.04 inside Windows (WSL) with a 16 GB NVIDIA card: the installer and every step of the painting work and the model comes out like the Windows one. Not tried yet on a computer with only Linux, nor on other distributions. On WSL, keep the AIs inside the Linux disk: read from `/mnt/c` they load much slower. If something fails, open an issue.
 
 ## Tried with Claude Sonnet, without Blender
 

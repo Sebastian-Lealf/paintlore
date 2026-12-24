@@ -42,7 +42,7 @@ También puedes dejar que lo instale tu IA: dale la dirección de este repositor
 ### Linux
 
 ```
-sudo apt install python3-venv ffmpeg git curl
+sudo apt update && sudo apt install python3-venv ffmpeg git curl
 git clone https://github.com/Sebastian-Lealf/paintlore
 cd paintlore
 bash Install.sh
@@ -50,7 +50,7 @@ bash Install.sh
 
 Pregunta lo mismo que en Windows. Al final, copia la línea que muestra para conectar tu IA y sigue con el paso 4.
 
-El soporte de Linux es nuevo. Las comprobaciones del código pasan en Ubuntu 24.04, pero la pintura completa solo se ha hecho en Windows con una tarjeta de 16 GB. Si algo falla, abre un issue.
+El soporte de Linux es nuevo. Probado en Ubuntu 24.04 dentro de Windows (WSL) con una tarjeta NVIDIA de 16 GB: el instalador y cada paso de la pintura funcionan y el modelo sale como el de Windows. Falta probarlo en un computador que solo tenga Linux y en otras distribuciones. En WSL, deja las IA dentro del disco de Linux: leídas desde `/mnt/c` cargan mucho más lento. Si algo falla, abre un issue.
 
 ## Probado con Claude Sonnet, sin Blender
 

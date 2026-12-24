@@ -25,7 +25,7 @@ def have(f, size, P=None):
 
 def system(L):
     """On Linux some things come from the system: the order that installs the ones that are missing, or nothing."""
-    P = dict.fromkeys(p for f in L for p in f.get('apt', '').split() if not (importlib.util.find_spec('ensurepip') if p == 'python3-venv' else shutil.which(p))); return P and 'Something of the system is missing. Run this and try again:  sudo apt install ' + ' '.join(P)
+    P = dict.fromkeys(p for f in L for p in f.get('apt', '').split() if not (importlib.util.find_spec('ensurepip') if p == 'python3-venv' else shutil.which(p))); return P and 'Something of the system is missing. Run this and try again:  sudo apt update && sudo apt install ' + ' '.join(P)
 
 
 def program(k):

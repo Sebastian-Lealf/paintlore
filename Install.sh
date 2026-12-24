@@ -3,7 +3,7 @@
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 M=; for p in git curl ffmpeg; do command -v $p >/dev/null || M="$M $p"; done
 python3 -c 'import venv, ensurepip' 2>/dev/null || M="$M python3-venv"
-[ -z "$M" ] || { echo "Missing:$M"; echo "Run this and try again:  sudo apt install$M"; exit 1; }
+[ -z "$M" ] || { echo "Missing:$M"; echo "Run this and try again:  sudo apt update && sudo apt install$M"; exit 1; }
 [ -x .venv/bin/python ] || python3 -m venv .venv || exit 1
 P=.venv/bin/python; $P -m pip install -q --disable-pip-version-check numpy pillow xatlas || exit 1
 $P -X utf8 paintlore.py install
