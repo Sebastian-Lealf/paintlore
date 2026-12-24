@@ -5,7 +5,11 @@
   "license": "GPL-2.0",
   "gb": 0.07,
   "github": "git-for-windows/git",
-  "asset": "^PortableGit-.*-64-bit\\.7z\\.exe$"
+  "asset": "^PortableGit-.*-64-bit\\.7z\\.exe$",
+  "linux": {
+   "gb": 0,
+   "apt": "git curl"
+  }
  },
  "bob": {
   "name": "Bob",
@@ -14,7 +18,10 @@
   "gb": 0.002,
   "github": "Bndrwe/bob",
   "tag": "v1.2.1",
-  "asset": "^bob-windows-x86_64\\.exe$"
+  "asset": "^bob-windows-x86_64\\.exe$",
+  "linux": {
+   "asset": "^bob-linux-x86_64$"
+  }
  },
  "comfy": {
   "name": "ComfyUI",
@@ -23,7 +30,21 @@
   "gb": 2.01,
   "github": "comfyanonymous/ComfyUI",
   "tag": "v0.41.0",
-  "asset": "^ComfyUI_windows_portable_nvidia\\.7z$"
+  "asset": "^ComfyUI_windows_portable_nvidia\\.7z$",
+  "linux": {
+   "gb": 3.3,
+   "github": null,
+   "url": "https://github.com/comfyanonymous/ComfyUI/archive/refs/tags/v0.41.0.zip",
+   "version": "v0.41.0",
+   "apt": "python3-venv",
+   "pip": [
+    "torch",
+    "torchvision",
+    "torchaudio",
+    "--extra-index-url",
+    "https://download.pytorch.org/whl/cu130"
+   ]
+  }
  },
  "gguf": {
   "name": "ComfyUI-GGUF",
@@ -40,6 +61,11 @@
   "gb": 0.41,
   "url": "https://download.blender.org/release/Blender5.1/blender-5.1.2-windows-x64.zip",
   "version": "5.1.2",
-  "sha256": "345bedea7b0acf7cc9666423d8553f9129622aea34ded65c23e8cb70f83f14ff"
+  "sha256": "345bedea7b0acf7cc9666423d8553f9129622aea34ded65c23e8cb70f83f14ff",
+  "linux": {
+   "gb": 0.4,
+   "url": "https://download.blender.org/release/Blender5.1/blender-5.1.2-linux-x64.tar.xz",
+   "sha256": "aaccb355f50183979b698bcce7467103a76261b5fa59f4972295842662a285fb"
+  }
  }
 }

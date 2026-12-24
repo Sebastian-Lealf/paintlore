@@ -1,6 +1,7 @@
 * text=auto
 *.sh text eol=lf
 *.py text eol=lf
+linux/bin/* text eol=lf
 *.cmd text eol=crlf
 *.jpg binary
 *.png binary

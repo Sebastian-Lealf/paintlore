@@ -64,10 +64,14 @@ def download(url, to, sha, tell=lambda done, total: 0, stop=lambda: False):
 def unpack(f, folder):
     os.makedirs(folder, exist_ok=True)
     if f.endswith('.zip'):
-        with zipfile.ZipFile(f) as z: z.extractall(folder)
+        with zipfile.ZipFile(f) as z:
+            for i in z.infolist():
+                p, m = z.extract(i, folder), i.external_attr >> 16 & 0o777
+                if OS != 'nt' and m & 0o111 and not i.is_dir(): os.chmod(p, m)   # zipfile forgets which ones are programs
     elif f.endswith(('.tar.xz', '.tgz')):
         with tarfile.open(f) as t: t.extractall(folder, filter='data')
-    else: subprocess.run([os.path.join(os.environ['SystemRoot'], 'System32', 'tar.exe') if OS == 'nt' else 'tar', '-xf', f, '-C', folder], check=True, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))   # .7z, .zst and the .7z.exe of Git
+    elif re.search(r'\.(7z|7z\.exe|tar\.\w+)$', f): subprocess.run([os.path.join(os.environ['SystemRoot'], 'System32', 'tar.exe') if OS == 'nt' else 'tar', '-xf', f, '-C', folder], check=True, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))   # .7z, .zst and the .7z.exe of Git
+    else: os.chmod(f, 0o755); return   # a loose program, like Bob
     os.remove(f)
 
 
@@ -75,7 +79,7 @@ def get(files, root, tell=lambda f, done, total: 0, stop=lambda: False):
     """Downloads the missing files of plan(), one at a time, and writes down each one as soon as it is ready."""
     for f in files:
         if 'ollama' in f:
-            exe = shutil.which('ollama') or next(iter(glob.glob(os.path.join(root, 'programs', 'ollama', '*', 'ollama*'))), None)
+            exe = shutil.which('ollama') or next(iter(glob.glob(os.path.join(root, 'programs', 'ollama', '*', 'ollama.exe' if OS == 'nt' else 'bin/ollama'))), None)
             if not exe: raise ValueError('Ollama has to be installed first')
             no = {'creationflags': getattr(subprocess, 'CREATE_NO_WINDOW', 0), 'stdout': subprocess.DEVNULL, 'stderr': subprocess.DEVNULL}; own = subprocess.run([exe, 'list'], **no).returncode and subprocess.Popen([exe, 'serve'], **no); own and time.sleep(4)   # without its own installer nobody has started it
             try: subprocess.run([exe, 'pull', f['ollama']], check=True, **no)

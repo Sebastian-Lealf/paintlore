@@ -3,6 +3,7 @@ import ctypes, glob, json, os, platform, shutil, subprocess, sys
 FORJA = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace('\\', '/')
 def bash():
     """Git's bash. Never plain `bash`: on Windows it can be the one of WSL. Ours, in programs, only if there is no other."""
+    if os.name != 'nt': return shutil.which('bash') or 'bash'
     g = shutil.which('git'); L = [os.environ.get('GIT_BASH'), g and os.path.join(os.path.dirname(os.path.dirname(g)), 'bin', 'bash.exe'), 'C:/Program Files/Git/bin/bash.exe', os.path.expandvars('%LOCALAPPDATA%/Programs/Git/bin/bash.exe'), *glob.glob(FORJA + '/programs/git/*/bin/bash.exe')]
     return next((p for p in L if p and os.path.exists(p)), 'bash')
 
@@ -10,14 +11,14 @@ def bash():
 def refresh():
     """After installing a program: finds it without opening the window again."""
     global BASH
-    BASH = bash(); os.environ['PATH'] = os.pathsep.join([d for d in glob.glob(FORJA + '/programs/ffmpeg/*/*/bin') + glob.glob(FORJA + '/programs/ollama/*') if d not in os.environ['PATH']] + [os.environ['PATH']]); paths()
+    BASH = bash(); os.environ['PATH'] = os.pathsep.join([d for d in glob.glob(FORJA + '/programs/ffmpeg/*/*/bin') + glob.glob(FORJA + '/programs/ollama/*') + glob.glob(FORJA + '/programs/ollama/*/bin') if d not in os.environ['PATH']] + [os.environ['PATH']]); paths()
 
 
 def paths():
     """What rutas.sh says of this PC, for the window and the MCP door: they are not born from a shell script that reads it."""
-    f = FORJA + '/rutas.sh'; K = ('BLENDER', 'COMFY', 'ESCALA', 'OLLAMA_MODELS', 'TURNOS')   # FORJA_BOB too, but it is an order, not a path
+    f = FORJA + '/rutas.sh'; K = ('BLENDER', 'COMFY', 'CPY', 'ESCALA', 'OLLAMA_MODELS', 'TURNOS')   # FORJA_BOB too, but it is an order, not a path
     if not os.path.exists(f) or os.environ.get('FORJA') or not os.path.exists(BASH): return
-    r = subprocess.run([BASH, '-c', '. "$0"; for v in %s; do cygpath -m "${!v}"; done; echo "$FORJA_BOB"' % ' '.join(K), f], env={k: v for k, v in os.environ.items() if k not in K or os.path.exists(v)}, capture_output=True, encoding='utf-8', stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    r = subprocess.run([BASH, '-c', '. "$0"; for v in %s; do echo "$(cygpath -m "${!v}" 2>/dev/null)"; done; echo "$FORJA_BOB"' % ' '.join(K), f], env={k: v for k, v in os.environ.items() if k not in K or os.path.exists(v)}, capture_output=True, encoding='utf-8', stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     os.environ.update({k: v for k, v in zip(K + ('FORJA_BOB',), r.stdout.split('\n')) if v})
 
 
@@ -53,7 +54,7 @@ def disks():
     if os.name == 'nt':
         kind = {}
         try:
-            for l in subprocess.run(['powershell', '-NoProfile', '-Command', 'Get-Partition | Where-Object DriveLetter | ForEach-Object { "$($_.DriveLetter) $((Get-PhysicalDisk | Where-Object DeviceId -eq $_.DiskNumber).MediaType)" }'], capture_output=True, text=True, timeout=25, creationflags=0x08000000).stdout.splitlines(): a, _, b = l.strip().partition(' '); kind[a.upper()] = {'SSD': True, 'HDD': False}.get(b.strip())
+            for l in subprocess.run(['powershell', '-NoProfile', '-Command', 'Get-Partition | Where-Object DriveLetter | ForEach-Object { "$($_.DriveLetter) $((Get-PhysicalDisk | Where-Object DeviceId -eq $_.DiskNumber).MediaType)" }'], capture_output=True, text=True, timeout=25, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.splitlines(): a, _, b = l.strip().partition(' '); kind[a.upper()] = {'SSD': True, 'HDD': False}.get(b.strip())
         except (OSError, subprocess.TimeoutExpired): pass
         mask = ctypes.windll.kernel32.GetLogicalDrives(); L = [chr(65 + i) for i in range(26) if mask >> i & 1 and ctypes.windll.kernel32.GetDriveTypeW(chr(65 + i) + ':\\') == 3]; me = os.environ.get('SystemDrive', 'C:')[0].upper(); L = [(a + ':\\', kind.get(a), a == me) for a in L]
     else:
@@ -70,6 +71,9 @@ def computer(folder='.'):
     if os.name == 'nt':
         class S(ctypes.Structure): _fields_ = [('n', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [(k, ctypes.c_ulonglong) for k in ('total', 'free', 'commit', 'commit_free', 'v', 'vf', 'x')]
         s = S(); s.n = ctypes.sizeof(S); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s)); ram = s.total / 2**30; spare = s.commit_free / 2**30; free = s.free / 2**30
+    elif os.path.exists('/proc/meminfo'):
+        with open('/proc/meminfo') as f: m = {l.split(':')[0]: int(l.split()[1]) / 2**20 for l in f}
+        ram, free = m['MemTotal'], m['MemAvailable']; spare = free + m['SwapFree']
     elif hasattr(os, 'sysconf'): ram = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 2**30; spare = free = ram
     C = cards(); c = C[0] if C else {'name': '', 'vram': 0, 'kind': 'cpu'}
     return {'cpu': platform.processor(), 'cores': os.cpu_count(), 'ram': round(ram, 1), 'spare': round(spare, 1), 'free': round(free, 1), 'card': c['name'], 'vram': c['vram'], 'kind': c['kind'], 'cards': C, 'disks': disks(), 'disk': round(shutil.disk_usage(folder).free / 1e9, 1)}

@@ -5,7 +5,7 @@ import glob, json, os, re, shlex, shutil, subprocess
 def command():
     """FORJA_BOB overrides everything, e.g. `wsl.exe -e bash /home/me/bob.sh`. It must accept Bob's arguments and use the current folder."""
     if os.environ.get('FORJA_BOB'): return shlex.split(os.environ['FORJA_BOB'])
-    own = next(iter(sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'programs', 'bob', '*', 'bob-windows-*.exe')), reverse=True)), None) or shutil.which('bob')
+    own = next(iter(sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'programs', 'bob', '*', 'bob-windows-*.exe' if os.name == 'nt' else 'bob-linux-x86_64')), reverse=True)), None) or shutil.which('bob')
     if own: return [os.path.abspath(own)]
     if os.name == 'nt': return ['wsl.exe', '-e', 'sh', '-c', 'exec ~/.local/bin/bob "$@"', 'bob']
     return [os.path.expanduser('~/.local/bin/bob')]

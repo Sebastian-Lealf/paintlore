@@ -8,6 +8,6 @@ turnos/
 frases/
 **/salida/
 **/__pycache__/
-app/.venv/
+.venv/
 prueba1/*.csv
 nodos/ComfyUI-GGUF/

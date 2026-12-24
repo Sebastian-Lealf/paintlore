@@ -21,7 +21,9 @@ No cambian la forma, las piezas, sus nombres ni sus pivotes. La rueda que giraba
 
 ## Empezar
 
-Necesitas Windows, una tarjeta NVIDIA de 8 GB o más y [Python 3.11 o más nuevo](https://www.python.org/downloads/). Está probado con una tarjeta de 16 GB; lo de 8 y 12 GB está calculado con el tamaño de los archivos.
+Necesitas Windows o Linux, una tarjeta NVIDIA de 8 GB o más y [Python 3.11 o más nuevo](https://www.python.org/downloads/). Está probado con una tarjeta de 16 GB; lo de 8 y 12 GB está calculado con el tamaño de los archivos.
+
+### Windows
 
 1. Descarga este repositorio en una carpeta sin espacios ni tildes, como `D:\Paintlore`.
 2. Abre `Install.cmd`. Dice qué falta y cuánto pesa, y lo descarga si dices que sí: Git, ComfyUI, Blender y la IA de imágenes, unos 9,7 GB en total. Lo que ya tienes no se vuelve a descargar.
@@ -36,6 +38,19 @@ Para Codex, la línea empieza por `codex mcp add`. Para Claude Desktop, Cursor y
 4. Dile a tu IA: *«Pinta generador.glb con Paintlore. Es un generador portátil viejo, con la pintura roja saltada y óxido».*
 
 También puedes dejar que lo instale tu IA: dale la dirección de este repositorio y pídele que siga esta página.
+
+### Linux
+
+```
+sudo apt install python3-venv ffmpeg git curl
+git clone https://github.com/Sebastian-Lealf/paintlore
+cd paintlore
+bash Install.sh
+```
+
+Pregunta lo mismo que en Windows. Al final, copia la línea que muestra para conectar tu IA y sigue con el paso 4.
+
+El soporte de Linux es nuevo. Las comprobaciones del código pasan en Ubuntu 24.04, pero la pintura completa solo se ha hecho en Windows con una tarjeta de 16 GB. Si algo falla, abre un issue.
 
 ## Probado con Claude Sonnet, sin Blender
 
@@ -62,7 +77,7 @@ Es una página en tu propio computador, sin nada que instalar. Gira el modelo co
 
 ## Blender para tu IA
 
-Si tu IA todavía no trabaja dentro de Blender, `Install.cmd`, o la pieza `hands` de `setup`, lo deja listo:
+Si tu IA todavía no trabaja dentro de Blender, `Install.cmd` (`Install.sh` en Linux), o la pieza `hands` de `setup`, lo deja listo:
 
 - **[MCP for Blender](https://github.com/ahujasid/mcp-for-blender)**, para que Claude, Codex, Cursor y otras trabajen en el Blender que tienes abierto. Corre su propio instalador y conecta tus aplicaciones de IA.
 - **[Blender Agent Skills](https://github.com/EL4CTEO/blender-skills)**: 28 guías de modelado, UV, materiales, luz, cámaras, esqueletos, animación y revisión del resultado. Se copian a las carpetas de skills de Claude Code y Codex. Si ya tienes alguna, la tuya no se toca.
@@ -74,6 +89,8 @@ Los dos son de otras personas y conservan su licencia (GPL-3.0 y MIT). Las guía
 ```
 app\.venv\Scripts\python.exe -X utf8 paintlore.py paint surtidor.glb "An old petrol pump: cream enamel with rust, black rubber hose"
 ```
+
+En Linux empieza por `.venv/bin/python -X utf8 paintlore.py`.
 
 En ese caso el juez eres tú: `mira.png`, en la carpeta del resultado, muestra cada foto junto a tu modelo. La descripción funciona mejor en inglés.
 

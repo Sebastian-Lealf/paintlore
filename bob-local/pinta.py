@@ -19,8 +19,9 @@ def gorda(m, n=5):
     for e in (0, 1): m = np.any([np.roll(m, i, e) for i in range(-n, n + 1)], axis=0)
     return m
 def calce(chica, m0):
-    """Cuanto se parece la silueta de la foto a la del modelo, y como hay que moverla: FLUX corre y agranda un poco el objeto. Un borde fino no cuenta: el barro engorda ruedas y tubos. Los huecos por dentro tampoco: un lado blanco se confunde con el fondo claro."""
-    s0 = np.abs(chica - np.median(chica[~m0], axis=0)).max(-1) > .09; im = Image.fromarray(s0.astype(np.uint8) * 255); M = np.conj(np.fft.rfft2(m0.astype(np.float32))); mejor = (-1, 1, 0, 0)
+    """Cuanto se parece la silueta de la foto a la del modelo, y como hay que moverla: FLUX corre y agranda un poco el objeto. Un borde fino no cuenta: el barro engorda ruedas y tubos. Los huecos por dentro tampoco: un lado blanco se confunde con el fondo claro. La sombra del piso (el mismo gris del fondo, mas oscuro y sin detalle) no es del objeto."""
+    fondo = np.median(chica[~m0], axis=0); luz = Image.fromarray((chica.mean(-1) * 255).astype(np.uint8)); liso = (np.asarray(luz.filter(ImageFilter.MaxFilter(7))).astype(int) - np.asarray(luz.filter(ImageFilter.MinFilter(7)))) < 14; q = chica / np.maximum(fondo, .05)
+    s0 = (np.abs(chica - fondo).max(-1) > .09) & ~(liso & (np.ptp(q, axis=-1) < .07) & (q.mean(-1) > .35) & (q.mean(-1) < 1.1)); im = Image.fromarray(s0.astype(np.uint8) * 255); M = np.conj(np.fft.rfft2(m0.astype(np.float32))); mejor = (-1, 1, 0, 0)
     for k in (1, .98, 1.02, .96, 1.04, .94, 1.06):
         g = np.asarray(mueve(im, k, 0, 0)) > 127; c = np.fft.irfft2(np.fft.rfft2(g.astype(np.float32)) * M, m0.shape); c[25:-24] = -1; c[:, 25:-24] = -1; y, x = np.unravel_index(c.argmax(), c.shape); u = c[y, x] / max(g.sum() + m0.sum() - c[y, x], 1)
         if u > mejor[0] + .005: mejor = (u, k, (x + W // 2) % W - W // 2, (y + H // 2) % H - H // 2)
@@ -103,24 +104,20 @@ def proyecta(v, f, va):
     return col, p
 croma = lambda c: c / (c.sum(-1, keepdims=True) + .02)
 def pinta(c): s = np.ptp(c, axis=1); return np.median(c[s >= np.median(s)], axis=0)   # el color vivo del material, sin el oxido ni la mugre
-TONO = {}   # el color de cada material segun la hoja: cada foto suelta trae el suyo
-if os.path.exists(r('muestra.png')):
-    for v, (f, va) in hoja().items(): col, p = proyecta(v, f, va); suma += col * p[:, None]; peso += p
-    for k in range(len(A['mat'])):
-        if (o := (mt == k) & (peso > .05)).sum() > 300: TONO[k] = pinta(suma[o] / peso[o, None])
-    suma[:] = 0; peso[:] = 0
+FOTOS = []; mat = A['mat']; srgb = lambda c: np.where(c < .0031, c * 12.92, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055)
 for v in range(8):
     n = r('foto_%d_x2.png' % (v // 4 + 1)); f = Image.open(n if os.path.exists(n) else r('foto_%d.png' % (v // 4 + 1))).convert('RGB'); w, a = f.width // 2, f.height // 2; f = f.crop((v % 2 * w, v % 4 // 2 * a, (v % 2 + 1) * w, (v % 4 // 2 + 1) * a))
     sirve, va, calza, ajeno = J[v]; print('vista %d: silueta %.2f, ajeno %.2f, movida x%.2f %+d %+d' % (v, calza, ajeno, *va), '' if sirve else 'NO SE USA')
-    if not sirve: continue
-    col, p = proyecta(v, f, va); p = p * (.02 if v in flojas else 1)
-    for k, bien in TONO.items():
-        if (m := (mt == k) & (p > .05 * p.max())).sum() > 300:
-            de = pinta(col[m]); q = bien / np.maximum(de, .02)
-            if np.abs(croma(bien) - croma(de)).max() < .15 and .4 < np.median(q) < 2.5: x = col[mt == k]; w = np.exp(-(np.abs(croma(x) - croma(de)).max(-1, keepdims=True) / .1) ** 2); col[mt == k] = x * (1 + w * (q - 1))   # si la hoja puso otra pieza ahi, su color no vale
-    if not TONO and peso.any() and (m := (peso > .05) & (p > .05)).sum() > 500: g = np.median(suma[m] / peso[m, None], axis=0) / np.maximum(np.median(col[m], axis=0), .02); col = col * np.median(g).clip(.75, 1.33)   # sin hoja: todas a la claridad de la primera
-    suma += col * p[:, None]; peso += p
-ve = peso > 0; col = np.zeros_like(suma); col[ve] = suma[ve] / peso[ve, None]; mat = A['mat']; srgb = lambda c: np.where(c < .0031, c * 12.92, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055)
+    if sirve: col, p = proyecta(v, f, va); FOTOS.append((v, col, p, {k: pinta(col[m]) for k in range(len(A['mat'])) if (m := (mt == k) & (p > .05 * p.max())).sum() > 300}))
+def tono(k):   # cada foto trae su tono: todas van al del medio. No al de la hoja, que a veces sale llena de barro y lo apagaba todo. Si alguna coincide con el color del modelo, las que no coinciden no opinan: ahi se colo la pieza vecina
+    L_ = [q[3][k] for q in FOTOS if k in q[3] and q[0] not in flojas] or [q[3][k] for q in FOTOS if k in q[3]]; return np.median([c for c in L_ if np.abs(croma(c) - croma(srgb(mat[k, :3]))).max() < .15] or L_, axis=0) if L_ else None
+TONO = {k: x for k in range(len(A['mat'])) if (x := tono(k)) is not None}
+for v, col, p, SUYO in FOTOS:
+    for k, de in SUYO.items():
+        bien = TONO[k]; q = bien / np.maximum(de, .02)
+        if np.abs(croma(bien) - croma(de)).max() < .15 and .4 < np.median(q) < 2.5: x = col[mt == k]; w = np.exp(-(np.abs(croma(x) - croma(de)).max(-1, keepdims=True) / .1) ** 2); col[mt == k] = x * (1 + w * (q - 1))   # si esa foto puso otra pieza ahi, su color no vale
+    p = p * (.02 if v in flojas else 1); suma += col * p[:, None]; peso += p
+ve = peso > 0; col = np.zeros_like(suma); col[ve] = suma[ve] / peso[ve, None];
 for k in range(len(mat)):   # lo que solo se ve de refilon trae el brillo del cielo: se lleva al tono de lo bien visto
     m = mt == k; bien, mal = m & (peso > .02), m & ve & (peso <= .02)
     if bien.sum() > 200 and mal.sum() > 200: col[mal] *= np.median(col[bien], axis=0) / np.maximum(np.median(col[mal], axis=0), .02)

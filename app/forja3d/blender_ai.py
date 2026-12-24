@@ -36,7 +36,10 @@ def folders():
 def lacking(): return [(n, to) for to, also in folders() for n in NAMES if not any(os.path.isdir(os.path.join(d, n)) for d in [to] + also)]
 
 
-def addon(): return bool(glob.glob(os.path.join(os.environ.get('APPDATA', home('.config')), 'Blender Foundation', 'Blender', '*', 'scripts', 'addons', 'blender_mcp*')) + glob.glob(os.path.join(os.environ.get('APPDATA', home('.config')), 'Blender Foundation', 'Blender', '*', 'extensions', '*', '*mcp*')))
+def blender(*p): return os.path.join(os.environ.get('APPDATA', home('.config')), *(('Blender Foundation', 'Blender') if os.name == 'nt' else ('blender',)), *p)
+
+
+def addon(): return bool(glob.glob(blender('*', 'scripts', 'addons', 'blender_mcp*')) + glob.glob(blender('*', 'extensions', '*', '*mcp*')))
 
 
 def state(): return {'mcp_for_blender_in': connected(), 'addon_in_blender': addon(), 'skills': len(NAMES), 'skills_missing': len(lacking()), 'ai_apps_with_skills': len(folders())}
@@ -52,7 +55,7 @@ def copy():
     return len(L)
 
 
-def uvx(): return shutil.which('uvx') or next((p for p in (home('.local', 'bin', 'uvx.exe'), os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Microsoft', 'WinGet', 'Links', 'uvx.exe')) if os.path.exists(p)), None)
+def uvx(): return shutil.which('uvx') or next((p for p in (home('.local', 'bin', 'uvx.exe' if os.name == 'nt' else 'uvx'), os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Microsoft', 'WinGet', 'Links', 'uvx.exe')) if os.path.exists(p)), None)
 
 
 def install(yes=False):
@@ -78,7 +81,7 @@ def test():
             assert len(NAMES) == 28 and all(read(os.path.join(SKILLS, n, 'SKILL.md')).startswith('---') for n in NAMES) and 'MIT' in read(os.path.join(SKILLS, 'LICENSE'))
             assert not folders() and not connected() and not ready(); put('.claude.json', '{"history": "blender-mcp"}'); assert not connected()
             put('.claude/skills/blender-core/SKILL.md', 'mine'); put('.codex/skills/blender-core/SKILL.md', 'mine'); assert copy() == 27 * 2 and not lacking() and read(home('.claude', 'skills', 'blender-core', 'SKILL.md')) == 'mine' and copy() == 0
-            put('.claude.json', '{"mcpServers": {"blender": {"command": "uvx", "args": ["mcp-for-blender"]}}}'); put('.codex/config.toml', '[mcp_servers.blender]\ncommand = "uvx"\nargs = ["blender-mcp"]\n'); assert connected() == ['Claude Code', 'Codex'] and not ready(); put('Blender Foundation/Blender/5.1/scripts/addons/blender_mcp.py', 'x'); assert ready()
+            put('.claude.json', '{"mcpServers": {"blender": {"command": "uvx", "args": ["mcp-for-blender"]}}}'); put('.codex/config.toml', '[mcp_servers.blender]\ncommand = "uvx"\nargs = ["blender-mcp"]\n'); assert connected() == ['Claude Code', 'Codex'] and not ready(); put(os.path.relpath(blender('5.1', 'scripts', 'addons', 'blender_mcp.py'), t), 'x'); assert ready()
         finally: home = real; os.environ.clear(); os.environ.update(env)
     print('blender_ai ok, %d skills' % len(NAMES))
 

@@ -47,8 +47,7 @@ def call(name, a):
         with open(os.path.join(GUIDES, a['topic'] + '.md'), encoding='utf-8') as f: return f.read()
     if name == 'setup': return setup(a)
     if name == 'paint':
-        gb = sizes(['paint'])
-        if gb: raise ValueError('the piece `paint` is missing (%.1f GB): use `setup`' % gb)
+        if instala.todo(['paint']): raise ValueError('the piece `paint` is missing (%.1f GB): use `setup`' % sizes(['paint']))
     return OLD(name, a)
 
 

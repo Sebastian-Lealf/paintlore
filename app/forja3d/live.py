@@ -12,7 +12,7 @@ def find(root):
     shapes = (g('model.glb') if g('pintura/') else []) or [f for f in g('*.glb', '.forja/*.glb', 'objetos/*.glb') if not f.endswith('.new.glb')]; shape = max(shapes, key=when, default=None)
     jobs = {d: max([when(f) for f in glob.glob(os.path.join(glob.escape(d), '*'))] or [0]) for d in g('*_painted/*/', 'pintura/')}; D = max(jobs, key=jobs.get, default=None)
     if not D or shape and when(shape) > jobs[D]: return {'name': os.path.splitext(os.path.basename(shape))[0] if shape else '', 'phase': 0 if shape else -1, 'words': '', 'again': []}, {'shape': shape} if shape else {}
-    own = os.path.basename(os.path.dirname(os.path.normpath(D))); name = own[:-8] if own.endswith('_painted') else re.sub(r'^\d{6}_\d{6}_', '', os.path.basename(root)).replace('_', ' '); shape = next((f for f in g('.forja/%s.glb' % name, '%s.glb' % name) if os.path.exists(f)), shape)
+    own = os.path.basename(os.path.dirname(os.path.normpath(D))); name = own[:-8] if own.endswith('_painted') else re.sub(r'^\d{6}_\d{6}_', '', os.path.basename(os.path.normpath(root))).replace('_', ' '); shape = next((f for f in g('.forja/%s.glb' % name, '%s.glb' % name) if os.path.exists(f)), shape)
     at = lambda n: os.path.join(D, n); L = lambda n: open(at(n), encoding='utf-8').read() if os.path.exists(at(n)) else ''
     F = {'shape': shape, 'final': at('pintado.glb'), **{k: at(k + '.png') for k in ('foto_1', 'foto_2', 'color', 'orm', 'normal', *('%s%d' % (a, i) for a in 'vs' for i in range(8)))}}
     phase = 3 if os.path.exists(F['final']) else 2 if os.path.exists(at('foto_2_x2.png')) else 1
@@ -62,7 +62,7 @@ def test():
     with tempfile.TemporaryDirectory() as t:
         put = lambda n, dt: (os.makedirs(os.path.dirname(os.path.join(t, n)), exist_ok=True), open(os.path.join(t, n), 'w').write(n), os.utime(os.path.join(t, n), (time.time() + dt,) * 2)); look = lambda: find(t)[0]['phase']
         assert look() == -1; put('.forja/a.glb', 0); assert look() == 0; put('a_painted/x/v0.png', 1); assert look() == 1; put('a_painted/x/foto_2.png', 2); put('a_painted/x/malas.txt', 2); open(os.path.join(t, 'a_painted/x/malas.txt'), 'w').write('0 4'); assert find(t)[0]['again'] == [0, 4]
-        put('a_painted/x/foto_2_x2.png', 3); assert look() == 2; put('a_painted/x/pintado.glb', 4); assert look() == 3 and find(t)[0]['name'] == 'a'; put('b.glb', 9); assert look() == 0 and find(t)[0]['name'] == 'b'
+        put('a_painted/x/foto_2_x2.png', 3); assert look() == 2; put('a_painted/x/pintado.glb', 4); assert look() == 3 and find(t)[0]['name'] == 'a'; put('b.glb', 9); assert look() == 0 and find(t)[0]['name'] == 'b'; put('261224_104924_old_pump/pintura/v0.png', 1); assert find(os.path.join(t, '261224_104924_old_pump', ''))[0]['name'] == 'old pump'
         s, link = make(t); threading.Thread(target=s.serve_forever, daemon=True).start(); b, k = link.split('?')
         def get(u, **h):
             try: return urllib.request.urlopen(urllib.request.Request(b + u, headers=h)).read()

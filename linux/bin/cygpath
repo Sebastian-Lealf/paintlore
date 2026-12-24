@@ -1,0 +1,3 @@
+#!/bin/bash
+# cygpath en Linux: las rutas ya sirven como estan; solo quita la opcion
+for a; do case $a in -m|-u|-w) ;; *) printf '%s\n' "$a";; esac; done

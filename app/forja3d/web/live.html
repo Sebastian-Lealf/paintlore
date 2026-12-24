@@ -42,7 +42,7 @@ const scene = new THREE.Scene(); scene.environment = new THREE.PMREMGenerator(R)
 const cam = new THREE.PerspectiveCamera(30, 1, .01, 1000); cam.position.set(1.6, .9, 2); const orbit = new OrbitControls(cam, R.domElement); orbit.enableDamping = true; orbit.autoRotateSpeed = 1.1; orbit.autoRotate = !still; $('#spin').setAttribute('aria-pressed', !still);
 const sun = new THREE.DirectionalLight(0xfff4e2, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; scene.add(sun, sun.target);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .32 })); floor.receiveShadow = true; scene.add(floor);
-const wire = new THREE.MeshBasicMaterial({ color: 0xe9e6df, wireframe: true }), M = { shape: null, final: null }, seen = {}, past = []; let S = null, fly = null, showing = null, wired = false, framed = '';
+const wire = new THREE.MeshBasicMaterial({ color: 0xe9e6df, wireframe: true }), M = { shape: null, final: null }, seen = {}, past = []; let S = null, fly = null, showing = null, wired = false, framed = null;
 const size = o => { const b = new THREE.Box3().setFromObject(o); return { b, c: b.getCenter(new THREE.Vector3()), r: b.getSize(new THREE.Vector3()).length() / 2 || 1 }; };
 function drop(o) { if (!o) return; scene.remove(o); o.traverse(m => { if (!m.isMesh) return; m.geometry.dispose(); for (const x of [m.userData.own].flat()) { for (const v of Object.values(x)) v?.isTexture && v.dispose(); x.dispose(); } }); }
 function dress() { for (const o of [M.shape, M.final]) o?.traverse(m => { if (m.isMesh) m.material = wired ? wire : m.userData.own; }); }
