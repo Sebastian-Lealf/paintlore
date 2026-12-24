@@ -1,0 +1,45 @@
+{
+ "git": {
+  "name": "Git",
+  "what": "Runs the steps",
+  "license": "GPL-2.0",
+  "gb": 0.07,
+  "github": "git-for-windows/git",
+  "asset": "^PortableGit-.*-64-bit\\.7z\\.exe$"
+ },
+ "bob": {
+  "name": "Bob",
+  "what": "Builds exact shapes from a short script",
+  "license": "MIT",
+  "gb": 0.002,
+  "github": "Bndrwe/bob",
+  "tag": "v1.2.1",
+  "asset": "^bob-windows-x86_64\\.exe$"
+ },
+ "comfy": {
+  "name": "ComfyUI",
+  "what": "Runs the AIs that draw, sculpt and film",
+  "license": "GPL-3.0",
+  "gb": 2.01,
+  "github": "comfyanonymous/ComfyUI",
+  "tag": "v0.41.0",
+  "asset": "^ComfyUI_windows_portable_nvidia\\.7z$"
+ },
+ "gguf": {
+  "name": "ComfyUI-GGUF",
+  "what": "Reads the compressed AIs",
+  "license": "Apache 2.0",
+  "gb": 0.01,
+  "url": "https://github.com/city96/ComfyUI-GGUF/archive/6ea2651e7df66d7585f6ffee804b20e92fb38b8a.zip",
+  "version": "6ea2651"
+ },
+ "blender": {
+  "name": "Blender",
+  "what": "Films the 3D",
+  "license": "GPL-3.0",
+  "gb": 0.41,
+  "url": "https://download.blender.org/release/Blender5.1/blender-5.1.2-windows-x64.zip",
+  "version": "5.1.2",
+  "sha256": "345bedea7b0acf7cc9666423d8553f9129622aea34ded65c23e8cb70f83f14ff"
+ }
+}

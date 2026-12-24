@@ -1,0 +1,162 @@
+{
+ "painted_steel_green": {
+  "m": 1.0,
+  "met": 0,
+  "r": [
+   0.35,
+   0.75
+  ],
+  "n": 0.25,
+  "t": "dark olive green painted steel sheet of an old machine, small chips that show grey metal, fine scratches, faint rust around the chips, light dust"
+ },
+ "painted_steel_red": {
+  "m": 1.0,
+  "met": 0,
+  "r": [
+   0.3,
+   0.7
+  ],
+  "n": 0.22,
+  "t": "red painted steel sheet of an old tool, small chips that show grey metal, fine scratches, faded paint, light grime"
+ },
+ "painted_steel_white": {
+  "m": 1.0,
+  "met": 0,
+  "r": [
+   0.25,
+   0.65
+  ],
+  "n": 0.2,
+  "t": "off-white enamel painted steel sheet, small chips, thin yellowish stains, fine scratches, light grime"
+ },
+ "bare_steel": {
+  "m": 0.8,
+  "met": 1,
+  "r": [
+   0.25,
+   0.6
+  ],
+  "n": 0.2,
+  "t": "bare grey steel sheet, fine directional brushing, light scratches, faint oil stains, a few tiny rust pits"
+ },
+ "rusty_steel": {
+  "m": 1.0,
+  "met": 0.25,
+  "r": [
+   0.65,
+   0.98
+  ],
+  "n": 0.5,
+  "t": "steel sheet completely covered with brown and orange rust, rough flaky patches, darker pits"
+ },
+ "galvanized_steel": {
+  "m": 1.0,
+  "met": 1,
+  "r": [
+   0.3,
+   0.6
+  ],
+  "n": 0.15,
+  "t": "galvanized zinc coated steel sheet with visible crystal spangle pattern, light grey, faint white oxidation"
+ },
+ "cast_iron": {
+  "m": 0.5,
+  "met": 0.8,
+  "r": [
+   0.5,
+   0.85
+  ],
+  "n": 0.4,
+  "t": "dark grey cast iron surface, fine grainy sand casting texture, light oil film"
+ },
+ "brass": {
+  "m": 0.5,
+  "met": 1,
+  "r": [
+   0.2,
+   0.55
+  ],
+  "n": 0.18,
+  "t": "old brass sheet, warm yellow metal with brown patina, fine scratches, smudges"
+ },
+ "rubber": {
+  "m": 0.5,
+  "met": 0,
+  "r": [
+   0.7,
+   0.98
+  ],
+  "n": 0.3,
+  "t": "worn black rubber sheet, matte, dusty, tiny cracks, fine grain"
+ },
+ "black_plastic": {
+  "m": 0.4,
+  "met": 0,
+  "r": [
+   0.4,
+   0.7
+  ],
+  "n": 0.2,
+  "t": "dark grey hard moulded plastic, fine leather-like grain, light scratches, faint dust"
+ },
+ "oak_wood": {
+  "m": 1.2,
+  "met": 0,
+  "r": [
+   0.35,
+   0.7
+  ],
+  "n": 0.25,
+  "t": "varnished oak wood boards, straight natural grain, warm brown, slightly worn varnish"
+ },
+ "old_planks": {
+  "m": 1.6,
+  "met": 0,
+  "r": [
+   0.7,
+   0.98
+  ],
+  "n": 0.5,
+  "t": "old weathered grey brown wooden planks laid side by side, dry cracks, nail holes, splinters"
+ },
+ "concrete": {
+  "m": 2.0,
+  "met": 0,
+  "r": [
+   0.65,
+   0.95
+  ],
+  "n": 0.35,
+  "t": "smooth grey concrete floor, fine pores, hairline cracks, faint stains"
+ },
+ "brick": {
+  "m": 1.6,
+  "met": 0,
+  "r": [
+   0.7,
+   0.98
+  ],
+  "n": 0.6,
+  "t": "red brick wall in running bond with grey mortar joints, slightly worn bricks"
+ },
+ "canvas": {
+  "m": 0.4,
+  "met": 0,
+  "r": [
+   0.8,
+   0.98
+  ],
+  "n": 0.35,
+  "t": "khaki heavy cotton canvas, visible woven threads, slightly faded, faint dirt"
+ },
+ "leather": {
+  "m": 0.5,
+  "met": 0,
+  "r": [
+   0.4,
+   0.75
+  ],
+  "n": 0.35,
+  "t": "dark brown worn leather, natural creases and pores, scuffed lighter areas"
+ }
+}

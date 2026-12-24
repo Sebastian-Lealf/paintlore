@@ -1,0 +1,79 @@
+{
+ "paint": {
+  "what": "Realistic textures for your 3D models",
+  "ai": "FLUX.2 klein 4B and Real-ESRGAN, with Blender",
+  "license": "Apache 2.0, BSD 3-Clause, GPL-3.0",
+  "needs": [
+   "git",
+   "comfy",
+   "gguf",
+   "blender",
+   "photo",
+   "bigger"
+  ],
+  "files": []
+ },
+ "photo": {
+  "what": "Photos and drawings",
+  "ai": "FLUX.2 klein 4B",
+  "license": "Apache 2.0",
+  "needs": [
+   "git",
+   "comfy",
+   "gguf"
+  ],
+  "files": [
+   [
+    "unet/flux-2-klein-4b-Q8_0.gguf",
+    4.3,
+    "https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF/resolve/main/flux-2-klein-4b-Q8_0.gguf"
+   ],
+   [
+    "text_encoders/Qwen3-4B-Q4_K_M.gguf",
+    2.5,
+    "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf"
+   ],
+   [
+    "vae/flux2-vae.safetensors",
+    0.34,
+    "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors"
+   ]
+  ]
+ },
+ "bigger": {
+  "what": "Doubles the size of photos and videos",
+  "ai": "Real-ESRGAN",
+  "license": "BSD 3-Clause",
+  "needs": [
+   "git",
+   "comfy",
+   "gguf"
+  ],
+  "files": [
+   [
+    "upscale/RealESRGAN_x4plus.pth",
+    0.07,
+    "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth"
+   ]
+  ]
+ },
+ "shapes": {
+  "what": "Makes the shape by script with Bob, without Blender or a graphics card",
+  "ai": "Bob",
+  "license": "MIT",
+  "needs": [
+   "git",
+   "bob"
+  ],
+  "files": []
+ },
+ "hands": {
+  "what": "Your AI works inside Blender, with 28 guides of modelling and light",
+  "ai": "MCP for Blender and Blender Agent Skills. It connects every AI app of this computer",
+  "license": "GPL-3.0, MIT",
+  "needs": [
+   "blender"
+  ],
+  "files": []
+ }
+}

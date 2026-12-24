@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23e2a33b' d='M8 1l6 3.5v7L8 15l-6-3.5v-7z'/%3E%3C/svg%3E">
+<script type="importmap">{"imports":{"three":"/web/vendor/three.module.js","three/addons/":"/web/vendor/addons/"}}</script>
+<style>
+html{color-scheme:dark}:root{--bg:#16181a;--panel:#1e2124;--line:#34393d;--ink:#e9e6df;--dim:#9a9d9b;--lamp:#e2a33b}
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:var(--bg);color:var(--ink);font:15px/1.45 Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 372px;overflow:hidden}
+header{grid-column:1/-1;display:flex;align-items:baseline;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line)}h1{font-size:21px;font-weight:600}#say{color:var(--dim)}#say b{color:var(--lamp);font-weight:600}
+#view{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 42%,#6a6f71,#2a2e30 72%);touch-action:none}canvas{position:absolute;inset:0;width:100%!important;height:100%!important;outline-offset:-3px}
+#cut{position:absolute;top:0;bottom:0;width:2px;background:var(--lamp);pointer-events:none}#cut i{position:absolute;bottom:52px;font-style:normal;white-space:nowrap;font-size:13px;padding:3px 9px;background:#16181acc}#cut i:first-child{right:10px}#cut i:last-child{left:10px}
+#bar{position:absolute;left:22px;top:18px;display:flex;gap:10px}#wipe{position:absolute;left:0;bottom:14px;width:100%;margin:0;height:28px;accent-color:var(--lamp);cursor:ew-resize}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:6px 14px;cursor:pointer}button:hover{border-color:var(--dim)}button[aria-pressed=true]{color:var(--lamp);border-color:var(--lamp)}:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+aside{border-left:1px solid var(--line);background:var(--panel);padding:18px 20px;overflow:auto}h2{font-size:15px;font-weight:600;margin-bottom:10px}aside section+section{margin-top:26px}aside p{color:var(--dim);font-size:14px;margin-bottom:12px;max-width:44ch}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sheet button{position:relative;aspect-ratio:3/2;padding:0;overflow:hidden;background:#0d0e0f}.sheet span{position:absolute;inset:0;background-size:cover;background-position:center}
+.sheet .photo{opacity:0}.sheet .in .photo{opacity:1;animation:develop 1.6s ease-out}.sheet .wait::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#e2a33b55 50%,transparent 70%);animation:lamp 1.8s linear infinite}
+.sheet em{position:absolute;left:0;top:0;font-style:normal;font-size:12px;padding:1px 7px;background:#16181acc}.sheet .wait em{color:var(--lamp)}
+@keyframes develop{from{opacity:0;filter:brightness(.15) sepia(1) blur(5px)}}@keyframes lamp{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#maps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#maps figure{font-size:12px;color:var(--dim)}#maps img{display:block;width:100%;aspect-ratio:1;background:#0d0e0f}
+#past{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#past button{padding:0;aspect-ratio:1;overflow:hidden;position:relative;background:#3a3f41}#past img{width:100%;height:100%;object-fit:cover;display:block}#past em{position:absolute;left:0;bottom:0;font-style:normal;font-size:12px;padding:0 6px;background:#16181acc}
+footer{grid-column:1/-1;border-top:1px solid var(--line);padding:0 22px}ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}li{padding:13px 0 15px;color:var(--dim);border-top:3px solid transparent;margin-top:-1px;display:flex;gap:10px}li.done{color:var(--ink);border-color:#7b5f2f}li.now{color:var(--lamp);border-color:var(--lamp)}li.now:not(.end){animation:breathe 1.6s ease-in-out infinite alternate}@keyframes breathe{to{border-color:#7b5f2f}}
+[hidden]{display:none!important}@media(max-width:860px){body{grid-template:auto 52vh auto auto/minmax(0,1fr);overflow:auto}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}ol{grid-template-columns:1fr 1fr}li{padding:9px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><h1 id="name"></h1><span id="say" role="status"></span></header>
+<div id="view"><canvas id="c" tabindex="0"></canvas><div id="cut" hidden><i data-t="mine"></i><i data-t="painted"></i></div>
+<div id="bar"><button id="wire" aria-pressed="false" data-t="wire"></button><button id="spin" aria-pressed="true" data-t="spin"></button></div><input id="wipe" type="range" min="0" max="1" step=".002" value="0" hidden></div>
+<aside><section id="s1" hidden><h2 data-t="photos"></h2><p data-t="photos_p"></p><div class="sheet" id="sheet"></div></section>
+<section id="s2" hidden><h2 data-t="maps"></h2><div id="maps"></div></section>
+<section id="s0"><h2 data-t="past"></h2><p data-t="past_p"></p><div id="past"></div></section></aside>
+<footer><ol id="steps"></ol></footer>
+<script type="module">
+import * as THREE from 'three'; import { OrbitControls } from 'three/addons/controls/OrbitControls.js'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const W = { en: { wire: 'Wireframe', spin: 'Turn', mine: 'Your model', painted: 'Painted', photos: 'Photographs', photos_p: 'Click one and the model turns to that side. Compare: the photograph must have the same parts.', maps: 'Textures', past: 'Versions of the shape', past_p: 'Every time the AI changes the shape, the one before stays here. Click to look at it again.',
+  steps: ['Shape', 'Photographs', 'Textures', 'Finished'], none: 'Waiting for the first model. It appears here by itself.', now: ['The AI is making the shape', 'The image AI is photographing the eight sides', 'Laying the photographs on the surface', 'Finished: drag the bar to compare'], again: 'Repeating the photographs that did not fit', off: 'The program is closed. This is the last thing it did.', old: 'You are looking at an earlier version', color: 'colour', orm: 'roughness, metal', normal: 'relief', wipe: 'Compare your model with the painted one', view: 'The model in 3D' },
+ es: { wire: 'Malla', spin: 'Girar', mine: 'Tu modelo', painted: 'Pintado', photos: 'Fotos', photos_p: 'Toca una y el modelo gira hacia ese lado. Compara: la foto debe tener las mismas piezas.', maps: 'Texturas', past: 'Versiones de la figura', past_p: 'Cada vez que la IA cambia la figura, la anterior se queda aquí. Tócala para volver a verla.',
+  steps: ['Figura', 'Fotos', 'Texturas', 'Terminado'], none: 'Esperando el primer modelo. Aparece aquí solo.', now: ['La IA está haciendo la figura', 'La IA de imagen está fotografiando los ocho lados', 'Pegando las fotos en la superficie', 'Terminado: mueve la barra para comparar'], again: 'Repitiendo las fotos que no calzaron', off: 'El programa está cerrado. Esto es lo último que hizo.', old: 'Estás viendo una versión anterior', color: 'color', orm: 'aspereza y metal', normal: 'relieve', wipe: 'Compara tu modelo con el pintado', view: 'El modelo en 3D' } };
+const lang = navigator.language.startsWith('es') ? 'es' : 'en', t = k => W[lang][k], $ = s => document.querySelector(s), key = new URLSearchParams(location.search).get('k') || '', el = (n, p = {}, ...c) => { const e = Object.assign(document.createElement(n), p); e.append(...c); return e; };
+document.documentElement.lang = lang; document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); $('#wipe').setAttribute('aria-label', t('wipe')); $('#c').setAttribute('aria-label', t('view'));
+const link = (k, v) => `/${k}?k=${encodeURIComponent(key)}&v=${v}`, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const box = $('#view'), R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = .95; R.shadowMap.enabled = true;
+const scene = new THREE.Scene(); scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .8;
+const cam = new THREE.PerspectiveCamera(30, 1, .01, 1000); cam.position.set(1.6, .9, 2); const orbit = new OrbitControls(cam, R.domElement); orbit.enableDamping = true; orbit.autoRotateSpeed = 1.1; orbit.autoRotate = !still; $('#spin').setAttribute('aria-pressed', !still);
+const sun = new THREE.DirectionalLight(0xfff4e2, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; scene.add(sun, sun.target);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .32 })); floor.receiveShadow = true; scene.add(floor);
+const wire = new THREE.MeshBasicMaterial({ color: 0xe9e6df, wireframe: true }), M = { shape: null, final: null }, seen = {}, past = []; let S = null, fly = null, showing = null, wired = false, framed = '';
+const size = o => { const b = new THREE.Box3().setFromObject(o); return { b, c: b.getCenter(new THREE.Vector3()), r: b.getSize(new THREE.Vector3()).length() / 2 || 1 }; };
+function drop(o) { if (!o) return; scene.remove(o); o.traverse(m => { if (!m.isMesh) return; m.geometry.dispose(); for (const x of [m.userData.own].flat()) { for (const v of Object.values(x)) v?.isTexture && v.dispose(); x.dispose(); } }); }
+function dress() { for (const o of [M.shape, M.final]) o?.traverse(m => { if (m.isMesh) m.material = wired ? wire : m.userData.own; }); }
+async function put(k, data) {
+  const o = (await new GLTFLoader().parseAsync(data.slice(0), '')).scene; o.traverse(m => { if (m.isMesh) { m.userData.own = m.material; m.castShadow = m.receiveShadow = true; if (m.material.map) m.material.map.anisotropy = 8; } }); for (const x of [...o.children]) if (x.isLight || x.isCamera) o.remove(x);
+  drop(M[k]); M[k] = o; scene.add(o); dress(); const { b, c, r } = size(o);
+  sun.position.copy(c).add(new THREE.Vector3(1.2, 2, 1.4).multiplyScalar(r * 1.6)); sun.target.position.copy(c); Object.assign(sun.shadow.camera, { left: -r * 1.2, right: r * 1.2, top: r * 1.2, bottom: -r * 1.2, near: r * .1, far: r * 8 }); sun.shadow.normalBias = r * .004; sun.shadow.camera.updateProjectionMatrix(); floor.position.set(c.x, b.min.y, c.z); floor.scale.setScalar(r * 5);
+  if (framed !== S.name) { framed = S.name; aim(cam.position.clone().sub(orbit.target), true); } else orbit.target.copy(c);
+}
+function aim(d, now) { const o = M.final || M.shape; if (!o) return; const { c, r } = size(o), to = c.clone().addScaledVector(d.normalize(), r / Math.sin(Math.min(cam.fov, 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) * 180 / Math.PI) * Math.PI / 360) * 1.12); cam.near = r / 100; cam.far = r * 100; cam.updateProjectionMatrix(); orbit.target.copy(c); if (now || still) cam.position.copy(to); else fly = to; }
+const turn = on => { orbit.autoRotate = on; $('#spin').setAttribute('aria-pressed', on); };
+R.domElement.addEventListener('pointerdown', () => { turn(false); fly = null; }); $('#spin').onclick = () => turn(!orbit.autoRotate); $('#wire').onclick = e => { wired = !wired; e.currentTarget.setAttribute('aria-pressed', wired); dress(); };
+$('#c').addEventListener('keydown', e => { const a = { ArrowLeft: -.12, ArrowRight: .12 }[e.key]; if (a) { e.preventDefault(); turn(false); cam.position.sub(orbit.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), a).add(orbit.target); } });
+new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight; if (w && h) { cam.aspect = w / h; cam.updateProjectionMatrix(); R.setSize(w, h, false); } }).observe(box);
+R.setAnimationLoop(() => {
+  if (fly) { cam.position.lerp(fly, .12); if (cam.position.distanceTo(fly) < fly.distanceTo(orbit.target) * .004) fly = null; } orbit.update();
+  const w = box.clientWidth, h = box.clientHeight, both = M.final && M.shape && !showing, x = Math.round(8 + (w - 16) * $('#wipe').value); $('#cut').hidden = !both; $('#cut').style.left = x + 'px'; R.autoClear = false; R.setScissorTest(false); R.clear();
+  const draw = (o, a, b) => { if (!o || b <= a) return; for (const m of [M.shape, M.final]) if (m) m.visible = m === o; R.setScissorTest(true); R.setScissor(a, 0, b - a, h); R.render(scene, cam); };
+  if (both) { draw(M.shape, 0, x); draw(M.final, x, w); } else draw(showing ? M.shape : M.final || M.shape, 0, w);
+});
+
+const SIDES = [[-.8, .4, -1], [.8, .4, 1], [-1, .12, 0], [1, .12, 0], [.8, .4, -1], [-.8, .4, 1], [0, .12, -1], [0, 1, -.05]];   // the cameras of pinta_bl.py, with Y up
+const tiles = SIDES.map((d, i) => { const m = el('span'), p = el('span', { className: 'photo' }), n = el('em', { textContent: i + 1 }), b = el('button', { onclick: () => { turn(false); aim(new THREE.Vector3(...d)); } }, m, p, n); b.setAttribute('aria-label', `${t('photos')} ${i + 1}`); $('#sheet').append(b); return { b, m, p }; });
+function sheet(F, again, phase) {
+  tiles.forEach(({ b, m, p }, i) => { const h = i < 4 ? 'foto_1' : 'foto_2', s = F['s' + i], v = s || F[h], q = i % 4; if (F['v' + i]) m.style.backgroundImage = `url("${link('v' + i, F['v' + i])}")`; const id = `${s ? 's' : h}${v}`;
+    if (v && p.dataset.id !== id) { p.dataset.id = id; p.style.backgroundImage = `url("${link(s ? 's' + i : h, v)}")`; p.style.backgroundSize = s ? 'cover' : '200% 200%'; p.style.backgroundPosition = s ? 'center' : `${q % 2 * 100}% ${(q >> 1) * 100}%`; b.classList.remove('in'); void b.offsetWidth; }
+    b.classList.toggle('in', !!v); b.classList.toggle('wait', phase === 1 && (!v || again.includes(i) && !s)); });
+}
+function strip() { $('#past').replaceChildren(...past.map((v, i) => { const b = el('button', { onclick: async () => { const last = i === past.length - 1; showing = last ? null : v; await put('shape', v.data); words(); strip(); } }, el('img', { src: v.shot, alt: '' }), el('em', { textContent: i + 1 })); b.setAttribute('aria-label', `${t('past')} ${i + 1}`); b.setAttribute('aria-pressed', showing === v); return b; })); }
+let told = ''; function words(off) { const now = JSON.stringify([S?.name, S?.phase, S?.again.length, !!showing, off]); if (now === told) return; told = now;   // only when something changes: a screen reader would repeat it every second
+  $('#name').textContent = document.title = S?.name || 'Live'; const e = $('#say'); e.replaceChildren(!S || S.phase < 0 ? t('none') : off ? t('off') : showing ? t('old') : S.again.length ? t('again') : t('now')[S.phase]);
+  $('#steps').replaceChildren(...t('steps').map((n, i) => el('li', { className: !S || i > S.phase ? '' : i < S.phase ? 'done' : 'now' + (i === 3 ? ' end' : '') }, el('span', { textContent: i + 1 }), n))); }
+const wait = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+async function look() {
+  let n; try { const r = await fetch(link('state', 0)); if (!r.ok) throw 0; n = await r.json(); } catch { words(true); return; }
+  const other = S && S.name !== n.name, F = n.files, was = S; S = n; if (other) { for (const k of ['shape', 'final']) { drop(M[k]); M[k] = null; seen[k] = 0; } past.length = 0; showing = null; tiles.forEach(x => { delete x.p.dataset.id; }); }
+  words(); if (!F.final && M.final) { drop(M.final); M.final = null; seen.final = 0; }
+  for (const k of ['shape', 'final']) if (F[k] && F[k] !== seen[k]) { const r = await fetch(link(k, F[k])); if (!r.ok) continue; const d = await r.arrayBuffer(); try { showing = null; await put(k, d); } catch { continue; } seen[k] = F[k];
+    if (k === 'shape') { await wait(); past.push({ data: d, shot: snap() }); if (past.length > 24) past.shift(); strip(); } else if (!still) { let x = 1; const go = () => { x = Math.max(.5, x - .012); $('#wipe').value = x; if (x > .5) requestAnimationFrame(go); }; go(); } else $('#wipe').value = .5; }
+  $('#wipe').hidden = !M.final; $('#s1').hidden = n.phase < 1; $('#s2').hidden = !F.color || n.phase < 2; $('#s0').hidden = !past.length; if (n.phase > 0) sheet(F, n.again, n.phase);
+  if (F.color && F.color !== seen.color) { seen.color = F.color; $('#maps').replaceChildren(...['color', 'orm', 'normal'].filter(k => F[k]).map(k => el('figure', {}, el('img', { src: link(k, F[k]), alt: '' }), t(k)))); }
+  words();
+}
+function snap() { const c = el('canvas', { width: 160, height: 160 }), a = R.domElement, q = Math.min(a.width, a.height); c.getContext('2d').drawImage(a, (a.width - q) / 2, (a.height - q) / 2, q, q, 0, 0, 160, 160); return c.toDataURL('image/png'); }
+words(); (async () => { for (;;) { if (!document.hidden) await look(); await new Promise(r => setTimeout(r, 1000)); } })();
+</script></body></html>

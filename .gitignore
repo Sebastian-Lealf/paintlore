@@ -1,0 +1,13 @@
+rutas.local.sh
+modelos/
+comfy/
+programs/
+python/
+installed.json
+turnos/
+frases/
+**/salida/
+**/__pycache__/
+app/.venv/
+prueba1/*.csv
+nodos/ComfyUI-GGUF/
